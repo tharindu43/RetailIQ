@@ -1,0 +1,9 @@
+segment,customers,avg_recency,avg_frequency,avg_monetary,total_revenue
+Loyal Customers,2298,20.72,9.98,4289.77,9857880.7
+At Risk,1279,67.52,10.25,4513.33,5772547.5
+Needs Attention,1936,56.44,6.38,2806.29,5432974.27
+Champions,845,7.68,12.1,5493.27,4641814.93
+Lost,1781,209.7,5.44,2399.85,4274136.38
+Cannot Lose Them,827,165.92,9.73,4257.17,3520676.08
+New Customers,1043,8.31,6.26,2720.0,2836962.0
+Promising,490,29.17,5.0,2216.65,1086158.53

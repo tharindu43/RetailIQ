@@ -1,0 +1,13 @@
+category_id,category_name,category_code,department
+1,Electronics,ELEC,Technology
+2,Apparel,APPR,Fashion
+3,Home & Kitchen,HOME,Home
+4,Sports & Outdoors,SPRT,Lifestyle
+5,Toys & Games,TOYS,Leisure
+6,Beauty & Personal,BEAU,Health
+7,Food & Grocery,FOOD,Consumables
+8,Office Supplies,OFFC,Business
+9,Books & Media,BOOK,Education
+10,Automotive,AUTO,Vehicle
+11,Garden & Outdoor,GRDN,Home
+12,Health & Wellness,HLTH,Health

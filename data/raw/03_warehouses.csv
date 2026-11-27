@@ -1,0 +1,5 @@
+warehouse_id,warehouse_name,warehouse_code,region_id,city,state,capacity_units
+1,Apex East Distribution Centre,WH-E,1,Newark,NJ,500000
+2,Apex Midwest Distribution Centre,WH-MW,2,Chicago,IL,420000
+3,Apex South Distribution Centre,WH-S,3,Atlanta,GA,480000
+4,Apex West Distribution Centre,WH-W,4,Los Angeles,CA,460000

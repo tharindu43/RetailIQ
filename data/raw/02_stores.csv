@@ -1,0 +1,26 @@
+store_id,store_name,store_code,region_id,city,state,store_size_sqft,opened_date,is_active
+1,Apex East Boston,E-01,1,Boston,MA,4824,2010-12-01,1
+2,Apex East New York,E-02,1,New York,NY,7506,2013-04-01,1
+3,Apex East Philadelphia,E-03,1,Philadelphia,PA,5286,2011-11-01,1
+4,Apex East Hartford,E-04,1,Hartford,CT,11935,2011-10-01,1
+5,Apex East Albany,E-05,1,Albany,NY,9912,2010-01-01,1
+6,Apex East Providence,E-06,1,Providence,RI,4535,2013-04-01,1
+7,Apex East Newark,E-07,1,Newark,NJ,11279,2019-01-01,1
+8,Apex Midwest Chicago,MW-01,2,Chicago,IL,6257,2020-12-01,1
+9,Apex Midwest Detroit,MW-02,2,Detroit,MI,11928,2016-04-01,1
+10,Apex Midwest Columbus,MW-03,2,Columbus,OH,10359,2019-05-01,1
+11,Apex Midwest Indianapolis,MW-04,2,Indianapolis,IN,3106,2012-12-01,1
+12,Apex Midwest Milwaukee,MW-05,2,Milwaukee,WI,9924,2015-05-01,1
+13,Apex Midwest Kansas City,MW-06,2,Kansas City,MO,5547,2013-06-01,1
+14,Apex South Atlanta,S-01,3,Atlanta,GA,4674,2011-07-01,1
+15,Apex South Dallas,S-02,3,Dallas,TX,4584,2015-06-01,1
+16,Apex South Miami,S-03,3,Miami,FL,7333,2010-12-01,1
+17,Apex South Charlotte,S-04,3,Charlotte,NC,10527,2018-02-01,1
+18,Apex South Nashville,S-05,3,Nashville,TN,9201,2011-09-01,1
+19,Apex South Orlando,S-06,3,Orlando,FL,7803,2020-10-01,1
+20,Apex South Houston,S-07,3,Houston,TX,8925,2019-04-01,1
+21,Apex West Los Angeles,W-01,4,Los Angeles,CA,4139,2010-11-01,1
+22,Apex West Seattle,W-02,4,Seattle,WA,6733,2014-02-01,1
+23,Apex West Phoenix,W-03,4,Phoenix,AZ,6814,2011-07-01,1
+24,Apex West Denver,W-04,4,Denver,CO,7554,2017-11-01,1
+25,Apex West San Diego,W-05,4,San Diego,CA,8977,2012-06-01,1

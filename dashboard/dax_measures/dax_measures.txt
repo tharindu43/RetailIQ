@@ -1,0 +1,422 @@
+# RetailIQ – Power BI DAX Measures Reference
+# File: dashboard/dax_measures/dax_measures.txt
+# Project: Apex Retail Corporation – RetailIQ Analytics
+#
+# HOW TO USE THIS FILE:
+# 1. Open RetailIQ.pbix in Power BI Desktop
+# 2. In the Model view, connect to retailiq.db via ODBC or SQLite connector
+# 3. Create a dedicated "Measures" table (blank query, named _Measures)
+# 4. Copy each DAX measure into New Measure dialog
+# 5. Keep measure names exactly as written (they match page visuals)
+#
+# DATA SOURCE SETUP:
+# In Power BI Desktop:
+#   Home → Get Data → More → Database → SQLite
+#   File path: [your path]\RetailIQ\database\retailiq.db
+#   Load all 13 tables
+#
+# NOTE: These DAX measures are designed for the data model loaded from retailiq.db.
+#       All measures assume table names match the SQLite table names.
+# ============================================================
+
+
+# ═══════════════════════════════════════════════════════════════
+# TABLE: SALES KPI MEASURES
+# ═══════════════════════════════════════════════════════════════
+
+# -- Gross Revenue (before discounts) --
+Gross Revenue =
+SUMX(
+    FILTER(Sales_Items, RELATED(Sales[sale_status]) = "Completed"),
+    Sales_Items[unit_price] * Sales_Items[quantity]
+)
+// Formula: SUM(unit_price × quantity) for completed sales
+// Business use: Top-line sales performance before any deductions
+
+# -- Net Revenue (after line-item discounts) --
+Net Revenue =
+CALCULATE(
+    SUM(Sales_Items[line_total]),
+    Sales[sale_status] = "Completed"
+)
+// Formula: SUM(line_total) where line_total = unit_price × qty × (1 - discount_pct)
+// Business use: Revenue actually charged to customers
+
+# -- COGS (Cost of Goods Sold) --
+COGS =
+CALCULATE(
+    SUMX(Sales_Items, Sales_Items[cost_per_unit] * Sales_Items[quantity]),
+    Sales[sale_status] = "Completed"
+)
+// Formula: SUM(cost_per_unit × quantity) for completed sales
+
+# -- Gross Profit --
+Gross Profit =
+[Net Revenue] - [COGS]
+// Formula: Net Revenue − COGS
+
+# -- Gross Profit Margin % --
+Gross Profit Margin % =
+DIVIDE([Gross Profit], [Net Revenue], 0) * 100
+// Formula: (Gross Profit / Net Revenue) × 100
+// Use FORMAT([Gross Profit Margin %], "0.00") & "%" in visuals
+
+# -- Total Orders --
+Total Orders =
+CALCULATE(
+    DISTINCTCOUNT(Sales[sale_id]),
+    Sales[sale_status] = "Completed"
+)
+
+# -- Average Order Value (AOV) --
+AOV =
+DIVIDE(
+    CALCULATE(SUM(Sales[net_amount]), Sales[sale_status] = "Completed"),
+    [Total Orders],
+    0
+)
+// Formula: Net Revenue / Total Completed Orders
+
+# -- Discount Rate % --
+Discount Rate % =
+VAR gross =
+    CALCULATE(
+        SUMX(Sales_Items, Sales_Items[unit_price] * Sales_Items[quantity]),
+        Sales[sale_status] = "Completed"
+    )
+VAR disc =
+    CALCULATE(
+        SUMX(Sales_Items, Sales_Items[unit_price] * Sales_Items[quantity] * Sales_Items[discount_pct]),
+        Sales[sale_status] = "Completed"
+    )
+RETURN
+    DIVIDE(disc, gross, 0) * 100
+
+# -- Total Discounts $ --
+Total Discounts =
+CALCULATE(
+    SUM(Sales[discount_amount]),
+    Sales[sale_status] = "Completed"
+)
+
+# -- Total Returns --
+Total Returns =
+COUNTROWS(Returns)
+
+# -- Return Rate % --
+Return Rate % =
+VAR total_items = CALCULATE(COUNTROWS(Sales_Items), Sales[sale_status] = "Completed")
+VAR returns_count = COUNTROWS(Returns)
+RETURN
+    DIVIDE(returns_count, total_items, 0) * 100
+
+# -- Total Refunds --
+Total Refunds =
+SUM(Returns[refund_amount])
+
+# -- Net Revenue after Returns --
+Net Revenue after Returns =
+[Net Revenue] - [Total Refunds]
+
+# -- Revenue Growth YoY % --
+Revenue Growth YoY =
+VAR current_year =
+    CALCULATE([Net Revenue], YEAR(Sales[sale_date]) = MAX(YEAR(Sales[sale_date])))
+VAR prior_year =
+    CALCULATE([Net Revenue], YEAR(Sales[sale_date]) = MAX(YEAR(Sales[sale_date])) - 1)
+RETURN
+    DIVIDE(current_year - prior_year, prior_year, BLANK()) * 100
+
+# -- Cancelled Orders --
+Cancelled Orders =
+CALCULATE(
+    DISTINCTCOUNT(Sales[sale_id]),
+    Sales[sale_status] = "Cancelled"
+)
+
+
+# ═══════════════════════════════════════════════════════════════
+# TABLE: INVENTORY KPI MEASURES
+# ═══════════════════════════════════════════════════════════════
+
+# -- Inventory Value (closing – most recent snapshot) --
+Inventory Value =
+CALCULATE(
+    SUMX(
+        Inventory_Snapshots,
+        Inventory_Snapshots[quantity_on_hand] * RELATED(Products[cost_price])
+    ),
+    Inventory_Snapshots[snapshot_date] = CALCULATE(MAX(Inventory_Snapshots[snapshot_date]))
+)
+// Business use: Capital tied up in stock at a point in time
+
+# -- Stock-out Rate % --
+Stock-out Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(Inventory_Snapshots), Inventory_Snapshots[stock_out_flag] = 1),
+    COUNTROWS(Inventory_Snapshots),
+    0
+) * 100
+
+# -- Reorder Flag Rate % --
+Reorder Flag Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(Inventory_Snapshots), Inventory_Snapshots[reorder_flag] = 1),
+    COUNTROWS(Inventory_Snapshots),
+    0
+) * 100
+
+# -- Products Currently Below ROP --
+Products Below ROP =
+CALCULATE(
+    DISTINCTCOUNT(Inventory_Snapshots[product_id]),
+    Inventory_Snapshots[reorder_flag] = 1,
+    Inventory_Snapshots[snapshot_date] = CALCULATE(MAX(Inventory_Snapshots[snapshot_date]))
+)
+
+# -- Products Currently Stocked Out --
+Products Stocked Out =
+CALCULATE(
+    DISTINCTCOUNT(Inventory_Snapshots[product_id]),
+    Inventory_Snapshots[stock_out_flag] = 1,
+    Inventory_Snapshots[snapshot_date] = CALCULATE(MAX(Inventory_Snapshots[snapshot_date]))
+)
+
+# -- Inventory Turnover (annual) --
+// This measure requires year context from a slicer/filter
+Inventory Turnover =
+DIVIDE([COGS], [Inventory Value], 0)
+
+# -- Days Inventory Outstanding (DIO) --
+DIO =
+DIVIDE(365, [Inventory Turnover], BLANK())
+
+
+# ═══════════════════════════════════════════════════════════════
+# TABLE: SUPPLIER KPI MEASURES
+# ═══════════════════════════════════════════════════════════════
+
+# -- Total Purchase Orders --
+Total POs =
+COUNTROWS(Purchase_Orders)
+
+# -- Delivered POs --
+Delivered POs =
+CALCULATE(
+    COUNTROWS(Purchase_Orders),
+    Purchase_Orders[po_status] IN {"Delivered", "Partial"}
+)
+
+# -- OTIF Count --
+OTIF Count =
+CALCULATE(
+    COUNTROWS(Purchase_Orders),
+    Purchase_Orders[is_on_time] = 1,
+    Purchase_Orders[is_in_full] = 1,
+    Purchase_Orders[po_status] IN {"Delivered", "Partial"}
+)
+
+# -- OTIF Rate % --
+OTIF Rate % =
+DIVIDE([OTIF Count], [Delivered POs], 0) * 100
+// Business use: Primary supplier reliability metric
+// Target: ≥ 85% OTIF is generally considered good in retail
+
+# -- On-Time Rate % --
+On-Time Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(Purchase_Orders),
+              Purchase_Orders[is_on_time] = 1,
+              Purchase_Orders[po_status] IN {"Delivered", "Partial"}),
+    [Delivered POs],
+    0
+) * 100
+
+# -- In-Full Rate % --
+In-Full Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(Purchase_Orders),
+              Purchase_Orders[is_in_full] = 1,
+              Purchase_Orders[po_status] IN {"Delivered", "Partial"}),
+    [Delivered POs],
+    0
+) * 100
+
+# -- Average Actual Lead Time (days) --
+Avg Lead Time (days) =
+AVERAGEX(
+    FILTER(Purchase_Orders,
+           Purchase_Orders[actual_delivery_date] <> BLANK() &&
+           Purchase_Orders[po_status] IN {"Delivered", "Partial"}),
+    DATEDIFF(Purchase_Orders[order_date],
+             Purchase_Orders[actual_delivery_date], DAY)
+)
+
+# -- Total PO Spend --
+Total PO Spend =
+SUMX(Purchase_Orders, Purchase_Orders[unit_cost] * Purchase_Orders[quantity_ordered])
+
+# -- Late POs --
+Late POs =
+CALCULATE(
+    COUNTROWS(Purchase_Orders),
+    Purchase_Orders[is_on_time] = 0,
+    Purchase_Orders[po_status] IN {"Delivered", "Partial"}
+)
+
+
+# ═══════════════════════════════════════════════════════════════
+# TABLE: STORE & WAREHOUSE KPI MEASURES
+# ═══════════════════════════════════════════════════════════════
+
+# -- Sales Density (Revenue per sq ft) --
+Sales Density =
+DIVIDE(
+    [Net Revenue],
+    SELECTEDVALUE(Stores[store_size_sqft], SUMX(Stores, Stores[store_size_sqft])),
+    0
+)
+// Business use: Efficiency measure – higher is better
+
+# -- Store Rank by Revenue --
+Store Revenue Rank =
+RANKX(
+    ALL(Stores[store_name]),
+    [Net Revenue],,DESC
+)
+
+# -- Total Stock Transfers --
+Total Transfers =
+CALCULATE(
+    COUNTROWS(Stock_Transfers),
+    Stock_Transfers[transfer_status] = "Completed"
+)
+
+# -- Transfer Volume (units) --
+Transfer Volume Units =
+CALCULATE(
+    SUM(Stock_Transfers[quantity_transferred]),
+    Stock_Transfers[transfer_status] = "Completed"
+)
+
+# -- Warehouse Fulfilment Rate % --
+Warehouse Fulfilment Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(Stock_Transfers), Stock_Transfers[transfer_status] = "Completed"),
+    COUNTROWS(Stock_Transfers),
+    0
+) * 100
+
+
+# ═══════════════════════════════════════════════════════════════
+# TABLE: CUSTOMER & PRODUCT KPI MEASURES
+# ═══════════════════════════════════════════════════════════════
+
+# -- Unique Customers (registered) --
+Unique Customers =
+CALCULATE(
+    DISTINCTCOUNT(Sales[customer_id]),
+    Sales[sale_status] = "Completed",
+    Sales[customer_id] <> 1
+)
+
+# -- Guest Transaction Rate % --
+Guest Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(Sales), Sales[customer_id] = 1, Sales[sale_status] = "Completed"),
+    [Total Orders],
+    0
+) * 100
+
+# -- Product Margin Contribution $ --
+Product Margin Contribution =
+SUMX(
+    FILTER(Sales_Items, RELATED(Sales[sale_status]) = "Completed"),
+    Sales_Items[line_total] - (Sales_Items[cost_per_unit] * Sales_Items[quantity])
+)
+
+# -- Units Sold --
+Units Sold =
+CALCULATE(
+    SUM(Sales_Items[quantity]),
+    Sales[sale_status] = "Completed"
+)
+
+# -- Defective Returns --
+Defective Returns =
+CALCULATE(
+    COUNTROWS(Returns),
+    Returns[return_reason] = "Defective"
+)
+
+# -- Recovery Rate % (restocked returns) --
+Recovery Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(Returns), Returns[restocked] = 1),
+    [Total Returns],
+    0
+) * 100
+
+
+# ═══════════════════════════════════════════════════════════════
+# DASHBOARD PAGE NOTES
+# ═══════════════════════════════════════════════════════════════
+#
+# PAGE 1 – Executive Overview
+#   Cards: Net Revenue, Gross Profit, Gross Profit Margin %, Total Orders, AOV
+#   Line chart: Net Revenue by month (use Sales[sale_date] on X-axis)
+#   Bar chart: Net Revenue by region
+#   Table: Top 10 products by Net Revenue
+#   Slicers: Year, Region
+#
+# PAGE 2 – Sales & Revenue Analytics
+#   Line chart: Monthly Net Revenue with 2024 vs 2025 comparison
+#   Bar chart: Net Revenue by Category
+#   Map/bar: Net Revenue by Store
+#   Pie: Channel split (In-Store vs E-Commerce)
+#   KPI cards: Discount Rate %, Return Rate %, AOV
+#   Slicers: Year, Region, Category, Channel
+#
+# PAGE 3 – Inventory Health
+#   KPI cards: Stock-out Rate %, Reorder Flag Rate %, Inventory Value
+#   Bar chart: Stock-out Rate by Region
+#   Table: Products Below ROP (from Inventory_Snapshots)
+#   Table: Top 20 Deadstock products (import from deadstock_products.csv)
+#   Slicers: Region, Category, Snapshot Date
+#
+# PAGE 4 – Warehouse & Logistics
+#   KPI cards: Total Transfers, Transfer Volume Units, Fulfilment Rate %
+#   Bar chart: Transfer volume by warehouse
+#   Table: Stock transfers by region
+#   Slicers: Warehouse, Transfer Status, Date
+#
+# PAGE 5 – Supplier Scorecard
+#   KPI cards: OTIF Rate %, Avg Lead Time, Total PO Spend
+#   Bar chart: OTIF Rate by Supplier (top/bottom)
+#   Scatter: Lead Time vs OTIF per supplier
+#   Table: Supplier scorecard (import from supplier_scorecard.csv)
+#   Slicers: Supplier, Country, Date range
+#
+# PAGE 6 – Store Performance
+#   Bar chart: Revenue by Store (all 25)
+#   Table: Store KPIs (from store_kpis.csv)
+#   Scatter: Sales Density vs Margin by Store
+#   Map: Store locations with revenue bubbles
+#   Slicers: Region, Year
+#
+# PAGE 7 – Product & Customer Analytics
+#   KPI cards: Unique Customers, Guest Rate %, Recovery Rate %
+#   Bar chart: Revenue by RFM Segment (import from rfm_segment_summary.csv)
+#   Table: Top products by Margin Contribution
+#   Table: Market Basket top rules (from market_basket_rules.csv)
+#   Slicers: Category, Region, Loyalty Tier
+#
+# ============================================================
+# IMPORTANT DESIGN NOTES
+# ============================================================
+# - Use a consistent colour palette: #1A3C6E (primary), #27AE60 (positive), #C0392B (negative)
+# - Avoid 3D charts, excessive colour, and unnecessary decorations
+# - Every visual should answer a specific business question (title it as a question)
+# - Add "Data: Synthetic (Simulated)" footnote to each page
+# - Use page-level filters rather than visual-level filters where possible
+# - Test all slicers cross-filter correctly before submission
