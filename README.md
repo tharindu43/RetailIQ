@@ -332,9 +332,9 @@ Stores ──< Stock_Transfers (5,000)
 | 3 | Data Quality Audit (Notebook 1) | ✅ Complete |
 | 4 | EDA and visualisations (Notebook 2) | ✅ Complete |
 | 5 | Advanced analytics — RFM, ROP, Market Basket (Notebook 3) | ✅ Complete |
-| 6 | Power BI dashboard development | 🔄 In progress |
-| 7 | Executive report and presentation | ⏳ Upcoming |
-| 8 | Final validation, documentation, submission | ⏳ Upcoming |
+| 6 | Power BI dashboard development | ✅ Complete |
+| 7 | Executive report and presentation | ✅ Complete |
+| 8 | Final validation, documentation, GitHub submission | ✅ Complete |
 
 ---
 
