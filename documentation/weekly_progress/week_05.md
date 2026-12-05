@@ -75,7 +75,7 @@ This reflects the synthetic data design — all products were assigned realistic
 
 ### 6. Product Margin Contribution (Pareto)
 
-- **643 of 1,142 products (56%)** generate 80% of revenue
+- **643 of 1,142 products (56.3%)** generate 80% of revenue
 - Top product revenue: \$110,099 | Bottom product: \$1,490
 - Product base is well-diversified — classic Pareto curve holds
 

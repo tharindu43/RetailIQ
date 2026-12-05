@@ -42,9 +42,9 @@
 
 The analysis covers:
 - 2 years of sales data (Jan 2024 – Dec 2025)
-- 806,000+ database records across 13 tables
-- \$48.5M in total net revenue analysed
-- 10,500 customers segmented using RFM methodology
+- 805,928 database records across 13 tables
+- \$48.51M in total net revenue analysed (\$19.25M gross profit, 39.68% margin)
+- 10,499 active registered customers segmented using RFM methodology
 
 ---
 
@@ -65,7 +65,7 @@ The analysis covers:
 
 <table>
 <tr>
-<td align="center"><strong>$48.5M</strong><br>Total Net Revenue</td>
+<td align="center"><strong>$48.51M</strong><br>Total Net Revenue</td>
 <td align="center"><strong>39.68%</strong><br>Gross Profit Margin</td>
 <td align="center"><strong>$438.94</strong><br>Avg Order Value</td>
 <td align="center"><strong>73.72%</strong><br>Overall OTIF Rate</td>
@@ -123,26 +123,29 @@ RetailIQ/
 ├── 📂 data/
 │   ├── raw/                    ← 13 synthetic CSV files (never modified)
 │   ├── processed/              ← Cleaned datasets (output of Notebook 1)
-│   └── exports/                ← Analysis outputs: CSVs + 17 charts
+│   └── exports/                ← Analysis outputs: 14 CSVs + 20 PNG charts
 │
 ├── 📂 database/
 │   ├── schema/                 ← 01_create_schema.sql (13-table DDL)
-│   ├── kpis/                   ← SQL analytics scripts (KPIs + business questions)
-│   └── retailiq.db             ← SQLite database (~68 MB, 806K rows)
+│   ├── loading/                ← 02_load_data.py (database loader)
+│   ├── cleaning/               ← 03_cleaning_validation.sql (9 DQ audit queries)
+│   ├── kpis/                   ← 04_kpi_calculations.sql & 05_business_questions.sql
+│   └── retailiq.db             ← SQLite database (~68 MB, 805,928 rows)
 │
 ├── 📂 notebooks/
-│   ├── 01_data_quality_audit.ipynb    ← Data cleaning & profiling
+│   ├── 01_data_quality_audit.ipynb         ← Data cleaning & profiling
 │   ├── 02_exploratory_data_analysis.ipynb  ← EDA & visualisations
-│   └── 03_advanced_analytics.ipynb   ← RFM, ROP, Market Basket, CLV
+│   └── 03_advanced_analytics.ipynb         ← RFM, ROP, Market Basket, CLV
 │
 ├── 📂 dashboard/
-│   ├── powerbi/                ← RetailIQ.pbix (Power BI dashboard)
-│   ├── screenshots/            ← Dashboard page screenshots
-│   └── dax_measures/           ← All DAX measures documented
+│   ├── RetailIQ_Interactive_Dashboard.html ← Live offline-ready BI dashboard
+│   ├── powerbi/                ← Power BI Desktop setup guide (README.md)
+│   ├── screenshots/            ← 5 dashboard page preview PNGs
+│   └── dax_measures/           ← 32 DAX measures documented
 │
 ├── 📂 reports/
-│   ├── executive_report/       ← PDF executive summary
-│   └── presentation/           ← PowerPoint slide deck
+│   ├── executive_report/       ← Executive Report (PDF + Markdown)
+│   └── presentation/           ← Presentation Deck (PDF + Speaker Script)
 │
 ├── 📂 documentation/
 │   ├── ERD/                    ← Entity Relationship Diagram
@@ -197,7 +200,7 @@ python src/generate_data.py
 ```bash
 python src/load_database.py
 ```
-> Creates `database/retailiq.db` with all 13 tables and ~806K rows loaded and validated.
+> Creates `database/retailiq.db` with all 13 tables and 805,928 rows loaded and validated (alternatively run `python database/loading/02_load_data.py`).
 
 ### 5 — Run the Notebooks (in order)
 
@@ -217,10 +220,11 @@ jupyter notebook
 python tests/validation_checks.py
 ```
 
-### 7 — Power BI Dashboard
+### 7 — Dashboard & Reports
 
-Open `dashboard/powerbi/RetailIQ.pbix` in Power BI Desktop.  
-If prompted, update the data source path to your local `database/retailiq.db`.
+- **Interactive BI Dashboard:** Open `dashboard/RetailIQ_Interactive_Dashboard.html` in any web browser (no server or license required), or view the 5 page previews in `dashboard/screenshots/`.
+- **Power BI Desktop:** Follow `dashboard/powerbi/README.md` to connect Power BI Desktop to `database/retailiq.db` and import the 32 measures from `dashboard/dax_measures/dax_measures.txt`.
+- **Executive Report & Presentation:** View `reports/executive_report/RetailIQ_Executive_Report.pdf` and `reports/presentation/RetailIQ_Presentation.pdf`.
 
 ---
 
@@ -238,7 +242,7 @@ Covers: missing values, duplicate detection, data type validation, outlier flagg
 ### Notebook 2 — Exploratory Data Analysis
 **Goal:** Understand patterns and trends across sales, inventory, customers, suppliers, and stores.
 
-Charts produced (13 total):
+Charts produced (12 EDA PNGs, plus 4 DQ PNGs in NB1 and 4 Advanced PNGs in NB3 = 20 total):
 - Monthly and annual revenue trends
 - Seasonality analysis
 - Regional and store performance
@@ -319,7 +323,7 @@ Stores ──< Stock_Transfers (5,000)
 | `data_cleaning_audit_log.csv` | Every cleaning decision documented |
 
 ### Charts (`data/exports/`)
-17 PNG charts covering data quality, EDA, and advanced analytics.
+20 PNG charts covering data quality (4), EDA (12), and advanced analytics (4), plus 5 BI dashboard preview PNGs in `dashboard/screenshots/`.
 
 ---
 
@@ -344,7 +348,7 @@ Stores ──< Stock_Transfers (5,000)
 2. **Returns are not negative sales.** They live in a separate `Returns` table with their own records.
 3. **Guest customer** uses `customer_id = 1` — excluded from RFM and CLV analyses.
 4. **Exit code 1 from nbconvert** on Windows is caused by harmless zmq/IPython warnings — the notebooks execute and save successfully.
-5. **Power BI** requires the `.pbix` file to be opened in Power BI Desktop; it cannot be run via Python or in the browser.
+5. **Power BI** requires Power BI Desktop on Windows to generate a binary `.pbix` file; `dashboard/RetailIQ_Interactive_Dashboard.html` provides an immediate cross-platform browser dashboard alongside `dashboard/dax_measures/dax_measures.txt`.
 
 ---
 

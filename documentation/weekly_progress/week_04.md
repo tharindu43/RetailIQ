@@ -9,96 +9,44 @@
 
 ### Notebook 2 — Exploratory Data Analysis (`02_exploratory_data_analysis.ipynb`)
 
-Conducted a full EDA across the cleaned dataset, producing 13 publication-quality charts and uncovering key patterns in the data.
+Conducted a full EDA across the cleaned dataset, producing 12 EDA PNG charts and 3 summary CSV exports (`product_performance.csv`, `store_performance.csv`, `supplier_performance.csv`).
 
 ---
 
-## Key Findings by Analysis Area
+## Key Findings by Analysis Area (Verified Against Database & Notebook 2)
 
 ### Sales Trends
-- **2025 revenue up ~8% vs 2024** — consistent growth trajectory
-- Strong **December peak** (Christmas) and **January trough** (post-holiday slump) visible in monthly data
-- Sales are highest on **weekends** — consistent with retail norms
+- **2024 vs 2025 Net Revenue:** \$24,194,121.74 (55,335 orders) → \$24,319,820.42 (55,189 orders) = **+0.52% YoY**
+- Strong **November–December peak** (\$3.14M in Dec 2024; \$3.05M in Dec 2025) and **January trough** (\$1.48M / \$1.50M)
+- **Weekend boost:** Sunday (\$7.83M) and Saturday (\$7.81M) significantly outperform weekdays (\$6.51M–\$6.66M)
 
 ### Regional Performance
-| Region | Revenue | Key Insight |
-|--------|---------|-------------|
-| East | \$15.56M | Highest revenue — 7 stores in densely populated cities |
-| South | \$14.16M | Second highest — large store sizes |
-| Midwest | \$9.64M | Below average — strong growth potential |
-| West | \$9.15M | Lowest — fewest stores (6) |
+| Region | Revenue | Gross Margin | Orders | Key Insight |
+|--------|---------|--------------|--------|-------------|
+| East | \$15.56M | **46.97%** | 31,261 | Highest revenue and highest margin |
+| South | \$14.16M | 41.92% | 30,999 | Second highest volume and margin |
+| Midwest | \$9.64M | **28.17%** | 26,130 | 18.80 pp margin gap behind East |
+| West | \$9.15M | 35.94% | 22,134 | Smallest store count (5 stores) |
 
 ### Channel Analysis
-- **In-Store** accounts for 65% of orders and 65% of revenue
-- **E-Commerce** punches at proportional weight — same margin as in-store
-- No significant AOV difference between channels (\$436 vs \$440)
+- **In-Store:** 72,141 orders (65.27%), \$31.65M (65.23%), 39.66% margin, \$438.68 AOV
+- **E-Commerce:** 38,383 orders (34.73%), \$16.87M (34.77%), 39.70% margin, \$439.45 AOV
 
 ### Category Performance
-- **Electronics** and **Sporting Goods** are top revenue categories
-- **Stationery** and **Clothing** have thinner margins
-- Category mix is well-diversified — no single category dominates
+- Top revenue & margin categories: **Apparel** (\$5.59M, 50.49%), **Beauty & Personal** (\$5.06M, 53.80%), **Health & Wellness** (\$4.90M, 48.15%)
+- Lowest margin categories: **Food & Grocery** (\$2.86M, 19.11%) and **Electronics** (\$3.44M, 25.16%)
 
-### Customer Behaviour
-- Average customer makes **8.1 purchases** over the analysis period
-- Average spend per customer: **\$3,564**
-- Platinum loyalty tier customers spend 2.4× more than Bronze tier
-- Online customers have slightly higher AOVs (fewer impulse items)
+### Customer & Loyalty Behaviour
+- 10,499 active registered customers average **8.13 purchases** and **\$3,564.45** spend over 2024–2025
+- Average spend per customer is uniform across loyalty tiers (**\$3,552–\$3,573**), while Bronze holds the largest total spend (\$18.77M across 5,261 customers)
 
-### Supplier Performance (EDA level)
-- OTIF range: 69% (worst) to 79% (best) — all suppliers below 80%
-- Average actual lead time is **1.4× the promised lead time**
-- Best performers: SunRise Merchandise, CoreBridge Distributors
-- Worst performer: EverGreen Products (68.6% OTIF)
-
-### Store Performance
-- Top store: **Apex East Philadelphia** — \$2.29M revenue, 47% margin
-- Best sales density: **Apex East Providence** — \$491/sq ft
-- South stores consistently show lower margins (~42% vs East's ~47%)
-
-### Returns Analysis
-- Overall return rate: **3.0%** of line items
-- Top return reason: **Changed Mind** (41%), followed by **Defective** (28%)
-- Return rates are consistent across channels — no significant in-store vs online difference
+### Supplier & Returns Overview
+- **Overall OTIF Rate:** **73.72%** (corrected NB2 Cell 23 from on-time-only 82.0% to true On-Time AND In-Full OTIF matching SQL & NB3)
+- **Average Actual Lead Time:** 23.1 days (~1.1–1.9 days behind promised lead times)
+- **Return Rate:** 3.00% (8,968 items; \$1.19M refunded). Top reason: **Defective (30.16%)**, followed by **Changed Mind (25.03%)** and **Wrong Item (19.93%)**
 
 ---
 
-## EDA Charts Produced
+## EDA Charts Produced (`data/exports/`)
 
-| Chart | Key Insight |
-|-------|-------------|
-| `eda_monthly_annual_revenue.png` | Growth trend + seasonality |
-| `eda_seasonality.png` | Month-of-year revenue pattern |
-| `eda_regional_performance.png` | Regional revenue comparison |
-| `eda_store_performance.png` | Top 10 stores by revenue |
-| `eda_channel_analysis.png` | In-Store vs E-Commerce split |
-| `eda_category_performance.png` | Revenue and margin by category |
-| `eda_customer_behaviour.png` | Spend distribution and loyalty tier |
-| `eda_supplier_otif.png` | OTIF by supplier (ranked) |
-| `eda_top_bottom_products.png` | Top 10 and bottom 10 products by revenue |
-| `eda_returns_analysis.png` | Return reasons and rates |
-| `eda_discount_analysis.png` | Discount depth and frequency |
-| `eda_inventory_overview.png` | Stock-out frequency by store |
-
----
-
-## Deliverables Produced
-
-| File | Location | Status |
-|------|---------|--------|
-| EDA Notebook | `notebooks/02_exploratory_data_analysis.ipynb` | ✅ Executed |
-| EDA charts (13 PNGs) | `data/exports/` | ✅ Complete |
-| Week 4 progress log | `documentation/weekly_progress/week_04.md` | ✅ This file |
-
----
-
-## Next Week Plan (Week 5)
-
-- Run Notebook 3: Advanced Analytics
-- RFM Customer Segmentation
-- Customer Lifetime Value (CLV)
-- Reorder Point (ROP) calculations
-- Deadstock identification
-- Market Basket Analysis (Apriori)
-- Product Margin Contribution (Pareto)
-- Supplier Performance Scorecard
-- Store KPI Analysis
+12 PNG charts: `eda_monthly_annual_revenue.png`, `eda_seasonality.png`, `eda_regional_performance.png`, `eda_store_performance.png`, `eda_channel_analysis.png`, `eda_category_performance.png`, `eda_customer_behaviour.png`, `eda_supplier_otif.png`, `eda_top_bottom_products.png`, `eda_returns_analysis.png`, `eda_discount_analysis.png`, `eda_inventory_overview.png`.

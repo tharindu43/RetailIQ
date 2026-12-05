@@ -221,8 +221,11 @@ SELECT
         (SUM(si.line_total) - SUM(si.cost_per_unit * si.quantity)) /
         SUM(si.line_total) * 100, 2
     )                                                              AS margin_pct,
-    ROUND(SUM(s.net_amount) / COUNT(DISTINCT s.sale_id), 2)        AS aov,
-    ROUND(SUM(s.discount_amount) / SUM(s.total_amount) * 100, 2)   AS discount_rate_pct
+    ROUND(SUM(si.line_total) / COUNT(DISTINCT s.sale_id), 2)        AS aov,
+    ROUND(
+        SUM(si.unit_price * si.quantity * si.discount_pct) /
+        SUM(si.unit_price * si.quantity) * 100, 2
+    )                                                              AS discount_rate_pct
 FROM Sales s
 JOIN Sales_Items si ON s.sale_id = si.sale_id
 WHERE s.sale_status = 'Completed'

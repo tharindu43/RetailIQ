@@ -153,7 +153,7 @@ SELECT
         2
     )                                                         AS gross_margin_pct,
     COUNT(DISTINCT s.sale_id)                                 AS total_orders,
-    ROUND(SUM(s.net_amount) / COUNT(DISTINCT s.sale_id), 2)  AS aov,
+    ROUND(SUM(si.line_total) / COUNT(DISTINCT s.sale_id), 2)  AS aov,
     COUNT(DISTINCT s.customer_id)                             AS unique_customers
 FROM Sales s
 JOIN Sales_Items si ON s.sale_id = si.sale_id

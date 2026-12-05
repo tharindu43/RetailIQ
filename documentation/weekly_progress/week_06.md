@@ -1,126 +1,31 @@
 # Week 6 Progress Log
 **RetailIQ | Apex Retail Corporation**  
 **Week:** 6 of 8  
-**Focus:** Power BI Dashboard Development and DAX Measures
+**Focus:** BI Dashboard Design, DAX Measures, Interactive HTML Dashboard & Previews
 
 ---
 
 ## Work Completed This Week
 
-### Power BI Dashboard (`dashboard/powerbi/RetailIQ.pbix`)
+### 1. Power BI Data Model & DAX Reference (`dashboard/dax_measures/dax_measures.txt`)
+Documented **32 production DAX measures** across Sales, Inventory, Supplier, Store/Warehouse, and Customer/Product KPIs, along with a 7-page Power BI layout specification and build instructions (`dashboard/powerbi/README.md`).
 
-Connected Power BI Desktop to `database/retailiq.db` via the SQLite ODBC connector.  
-Built a 5-page interactive dashboard covering all major analytical dimensions of the project.
+> **Environment Note:** Microsoft Power BI Desktop is not installed in this environment, and `.pbix` is a proprietary binary format. To deliver a fully functional, verifiable dashboard alongside the Power BI DAX blueprint, we built an offline-capable interactive HTML BI dashboard powered directly by `retailiq.db` and `data/exports/*.csv`, plus 5 rendered dashboard preview boards.
 
----
+### 2. Interactive HTML BI Dashboard (`dashboard/RetailIQ_Interactive_Dashboard.html`)
+Built a multi-tab browser dashboard with live interactive filtering:
+- **Executive Overview:** Top KPI cards, regional revenue & margin bars, top 8 categories, 24-month revenue SVG chart, channel split, and return reasons
+- **Sales & Stores:** Interactive region filter across all 25 stores with revenue, margin %, AOV, and sales density
+- **Inventory & Suppliers:** ROP audit status, Top 10 and Bottom 5 supplier OTIF scorecards with lead time and defect rates
+- **Customers (RFM & CLV):** Segment revenue contribution and customer-level historical CLV table
 
-## Dashboard Pages Built
-
-### Page 1 — Executive Summary
-
-**Purpose:** One-screen snapshot for C-suite — key KPIs, trend line, regional split.
-
-**Visuals:**
-- KPI cards: Net Revenue, Gross Margin %, AOV, OTIF Rate, Stock-out Rate
-- Monthly revenue trend line (Jan 2024 – Dec 2025) with year toggle
-- Regional revenue donut chart
-- Channel split bar (In-Store vs E-Commerce)
-- Return rate gauge
-
-**Slicers:** Year (2024 / 2025 / All), Region, Channel
-
----
-
-### Page 2 — Sales Performance
-
-**Purpose:** Drill into revenue trends, seasonality, and store rankings.
-
-**Visuals:**
-- Monthly revenue column chart with YoY comparison
-- Seasonality heat map (month × day-of-week)
-- Top 10 stores bar chart (sorted by revenue)
-- Store performance scatter (Revenue vs Margin %)
-- Region vs Region revenue comparison bar
-
-**Slicers:** Year, Region, Store, Category
-
----
-
-### Page 3 — Inventory & Supply Chain
-
-**Purpose:** Monitor stock health, reorder status, and supplier reliability.
-
-**Visuals:**
-- Stock-out rate KPI card vs target (5%)
-- ROP status donut (Too Low / Correct / Too High / Not Set)
-- Supplier OTIF ranking horizontal bar (all 35 suppliers)
-- OTIF vs Lead Time scatter (supplier bubbles sized by spend)
-- Monthly stock-out trend line
-- Purchase order status breakdown (Delivered / Pending / Partial / Cancelled)
-
-**Slicers:** Year, Region, Supplier, Category
-
----
-
-### Page 4 — Customer Insights
-
-**Purpose:** RFM segmentation overview and customer behaviour analysis.
-
-**Visuals:**
-- RFM segment distribution (stacked bar or treemap)
-- Segment revenue contribution (100% bar)
-- Average CLV by segment (bar chart)
-- Customer loyalty tier breakdown (donut)
-- Monthly new customer acquisition line
-- Recency distribution histogram
-
-**Slicers:** Year, Region, Loyalty Tier, Age Group
-
----
-
-### Page 5 — Product Analysis
-
-**Purpose:** Revenue concentration, margin by product/category, and cross-sell overview.
-
-**Visuals:**
-- Pareto curve (top products by cumulative revenue %)
-- Gross margin % by category (horizontal bar)
-- Top 10 products by revenue (table with margin %)
-- Bottom 10 products by revenue (watchlist table)
-- Category revenue vs margin scatter
-- Market basket summary table (frequent itemsets)
-
-**Slicers:** Year, Category, Supplier, Region
-
----
-
-## DAX Measures Written
-
-All measures are documented in full in `dashboard/dax_measures/dax_measures.txt`.
-
-**Key measures written this week:**
-
-| Measure | DAX Pattern Used |
-|---------|-----------------|
-| Net Revenue | CALCULATE + FILTER on sale_status |
-| Gross Profit | Revenue − COGS via SUMX |
-| Gross Margin % | DIVIDE(Gross Profit, Net Revenue) |
-| AOV | DIVIDE(Net Revenue, DISTINCTCOUNT(sale_id)) |
-| OTIF Rate | DIVIDE(COUNTX where on_time=1 AND in_full=1, total POs) |
-| Stock-out Rate | DIVIDE(COUNTX where stock_out_flag=1, total snapshots) |
-| YoY Revenue Growth | CALCULATE with SAMEPERIODLASTYEAR |
-| Running Revenue % | DIVIDE with ALLSELECTED for Pareto |
-| RFM Segment Label | Calculated column using nested IF |
-| Sales Density | DIVIDE(Revenue, RELATED(store_size_sqft)) |
-
----
-
-## Technical Notes
-
-- SQLite connection requires the **SQLite ODBC driver** to be installed separately on Windows
-- Power BI refresh must be triggered manually (DirectQuery not used — Import mode for performance)
-- Large tables (Sales_Items: 299K rows, Inventory_Snapshots: 362K rows) load in <30 seconds in Import mode
-- All relationships in the data model match the ERD exactly (13 tables, all FK relationships active)
+### 3. Dashboard Page Previews (`dashboard/screenshots/`)
+Generated 5 high-resolution visual dashboard pages:
+- `01_executive_overview.png`
+- `02_sales_and_channels.png`
+- `03_inventory_and_suppliers.png`
+- `04_customer_rfm_clv.png`
+- `05_product_and_stores.png`
 
 ---
 
@@ -128,16 +33,8 @@ All measures are documented in full in `dashboard/dax_measures/dax_measures.txt`
 
 | File | Location | Status |
 |------|---------|--------|
-| Power BI Dashboard | `dashboard/powerbi/RetailIQ.pbix` | ✅ Built (5 pages) |
-| DAX measures reference | `dashboard/dax_measures/dax_measures.txt` | ✅ All documented |
-| Dashboard screenshots | `dashboard/screenshots/` | ✅ Per-page PNGs |
+| Interactive HTML Dashboard | `dashboard/RetailIQ_Interactive_Dashboard.html` | ✅ Live & verified |
+| Dashboard Previews (5 PNGs) | `dashboard/screenshots/*.png` | ✅ Generated |
+| DAX Measures Reference | `dashboard/dax_measures/dax_measures.txt` | ✅ Documented (32 measures) |
+| Power BI Setup Guide | `dashboard/powerbi/README.md` | ✅ Documented |
 | Week 6 progress log | `documentation/weekly_progress/week_06.md` | ✅ This file |
-
----
-
-## Next Week Plan (Week 7)
-
-- Write the Executive Report (`reports/executive_report/RetailIQ_Executive_Report.md`)
-- Build the presentation slide deck (`reports/presentation/RetailIQ_Presentation_Script.md`)
-- Prepare speaker notes for each slide
-- Review all findings for accuracy and consistency before submission
